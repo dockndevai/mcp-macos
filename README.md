@@ -22,12 +22,18 @@ The server starts **read-only** (see [Safe by default](#safe-by-default)); highe
 | `get_clipboard` | read the clipboard | read-only |
 | `list_apps` / `get_frontmost_app` | running apps; the active one | read-only |
 | `screenshot` | capture the screen as a PNG | read-only |
+| `check_permissions` | which privacy permissions the host has (Accessibility, Screen Recording, Full Disk Access) and whether `cliclick` is installed | read-only |
+| `read_defaults` / `list_defaults_domains` | read app and system preferences (`defaults`) | read-only |
+| `list_launchd_services` / `list_launch_agents` / `list_login_items` | what runs or starts on its own | read-only |
+| `query_logs` | search the unified log by process and/or text (last 1–60 min) | read-only |
 | `write_file` | create/overwrite a file (confirms on overwrite; new files are created exclusively, so a file that appears mid-call is never silently overwritten) | read-write |
 | `set_clipboard` / `notify` / `open` | set clipboard, notify, open a file/URL/app | read-write |
 | `run_command` | run a program (argv, no shell) | admin + `MACOS_ALLOW_EXEC` |
 | `run_applescript` | run AppleScript / JXA | admin + `MACOS_ALLOW_EXEC` |
 | `kill_process` | signal a process | admin + `MACOS_ALLOW_EXEC` |
 | `delete_path` | move a path to the Trash | admin + `MACOS_ALLOW_DELETE` |
+| `write_defaults` / `delete_defaults_key` | change or remove a preference | admin + `MACOS_ALLOW_EXEC` |
+| `manage_launch_agent` | start, stop, enable or disable a user launch agent | admin + `MACOS_ALLOW_EXEC` |
 | `type_text` / `key_press` / `click` / `move_mouse` | drive the GUI | admin + `MACOS_ALLOW_INPUT` |
 
 ## Install
@@ -36,7 +42,7 @@ The server starts **read-only** (see [Safe by default](#safe-by-default)); highe
 npx -y @dockndevai/mcp-macos
 ```
 
-Requires **macOS** and **Node ≥ 22**. `click`/`move_mouse` also need [`cliclick`](https://github.com/BlueM/cliclick) (`brew install cliclick`).
+Requires **macOS** and **Node ≥ 22**. `click`/`move_mouse` also need [`cliclick`](https://github.com/BlueM/cliclick) (`brew install cliclick`); `check_permissions` reports whether it is installed.
 
 ## Configure
 
@@ -71,7 +77,7 @@ This server can drive an entire Mac, so the access model (enforced by [`src/secu
 | Can it drive the GUI? | `MACOS_ALLOW_INPUT` | `false` | Gates `type_text`/`key_press`/`click`/`move_mouse`. |
 | Preview without doing | `MACOS_DRY_RUN` | `false` | Mutating tools validate + log intent, then return. |
 | Audit trail | `MACOS_AUDIT_LOG` | `true` | JSON line to stderr per guarded operation (`ALLOW`/`DENY`/`DRY_RUN`). |
-| Interactive confirmation | *(automatic)* | — | `run_command`, `run_applescript`, `delete_path`, `kill_process` and file overwrites ask the human to approve via MCP elicitation before running. The prompt shows the tool, the exact arguments (command text, script, path) and a fingerprint; for `delete_path`, `kill_process` and overwrites the target's version is pinned across the prompt and the action is refused if it changed; a prompt nobody answers is a refusal; trashing a folder also needs its path typed. |
+| Interactive confirmation | *(automatic)* | — | `run_command`, `run_applescript`, `delete_path`, `kill_process`, `write_defaults`, `delete_defaults_key`, `manage_launch_agent` and file overwrites ask the human to approve via MCP elicitation before running. The prompt shows the tool, the exact arguments (command text, script, path) and a fingerprint; for `delete_path`, `kill_process` and overwrites the target's version is pinned across the prompt and the action is refused if it changed; a prompt nobody answers is a refusal; trashing a folder also needs its path typed. |
 | Require a human | `MACOS_REQUIRE_HUMAN_APPROVAL` | `false` | When `true`, those actions are **refused** if the client cannot elicit (instead of falling back to the `MACOS_ALLOW_*` flags alone). |
 
 See [SECURITY.md](SECURITY.md).
@@ -82,8 +88,10 @@ The host process (your terminal / MCP client) must be granted, in **System Setti
 
 - **Screen Recording** — for `screenshot`.
 - **Accessibility** — for `type_text` / `key_press` / `click` / `move_mouse`.
-- **Automation** (per-app prompts) — for `run_applescript` and app control.
+- **Automation** (per-app prompts) — for `run_applescript`, app control and `list_login_items`.
 - **Files and Folders / Full Disk Access** — to read/write outside the default sandbox.
+
+`check_permissions` reports what is granted without showing a prompt.
 
 You'll be prompted the first time each is needed; nothing works around a permission you haven't granted.
 
