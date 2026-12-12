@@ -29,6 +29,14 @@ The server starts **read-only** (see [Safe by default](#safe-by-default)); highe
 | `kill_process` | signal a process | admin + `MACOS_ALLOW_EXEC` |
 | `delete_path` | move a path to the Trash | admin + `MACOS_ALLOW_DELETE` |
 | `type_text` / `key_press` / `click` / `move_mouse` | drive the GUI | admin + `MACOS_ALLOW_INPUT` |
+| `battery_status` / `disk_usage` / `list_volumes` | battery and charge state; free space per volume; the volumes `eject_volume` can take | read-only |
+| `network_info` / `get_appearance` | interfaces, hardware ports and Wi-Fi state (MAC addresses only on request); dark or light mode | read-only |
+| `bluetooth_status` / `audio_devices` | Bluetooth power and paired devices; audio devices and the default input/output | read-only |
+| `set_dark_mode` / `set_wifi` | dark mode on/off/toggle; Wi-Fi on/off | read-write |
+| `set_bluetooth` / `set_audio_device` | Bluetooth on/off; default audio input/output (need `blueutil` / `SwitchAudioSource`) | read-write |
+| `sleep_display` / `sleep_mac` / `keep_awake` | sleep the display or the Mac; stay awake for up to 4 hours | read-write |
+| `eject_volume` | eject an external volume under `/Volumes` (never the boot volume) | read-write |
+| `power_action` | restart, shut down or log out (asks the human to confirm) | admin + `MACOS_ALLOW_EXEC` |
 
 ## Install
 
@@ -36,7 +44,7 @@ The server starts **read-only** (see [Safe by default](#safe-by-default)); highe
 npx -y @dockndevai/mcp-macos
 ```
 
-Requires **macOS** and **Node ≥ 22**. `click`/`move_mouse` also need [`cliclick`](https://github.com/BlueM/cliclick) (`brew install cliclick`).
+Requires **macOS** and **Node ≥ 22**. `click`/`move_mouse` also need [`cliclick`](https://github.com/BlueM/cliclick) (`brew install cliclick`). `set_bluetooth` needs [`blueutil`](https://github.com/toy/blueutil) (`brew install blueutil`) and `set_audio_device` needs [`SwitchAudioSource`](https://github.com/deweller/switchaudio-osx) (`brew install switchaudio-osx`).
 
 ## Configure
 
@@ -82,8 +90,10 @@ The host process (your terminal / MCP client) must be granted, in **System Setti
 
 - **Screen Recording** — for `screenshot`.
 - **Accessibility** — for `type_text` / `key_press` / `click` / `move_mouse`.
-- **Automation** (per-app prompts) — for `run_applescript` and app control.
+- **Automation** (per-app prompts) — for `run_applescript`, app control, and System Events in `set_dark_mode` / `power_action`.
 - **Files and Folders / Full Disk Access** — to read/write outside the default sandbox.
+
+`network_info` reports the Wi-Fi network name only when macOS lets the host app see it (Location permission); otherwise `ssid` is `null`.
 
 You'll be prompted the first time each is needed; nothing works around a permission you haven't granted.
 
