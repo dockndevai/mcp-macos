@@ -22,8 +22,12 @@ The server starts **read-only** (see [Safe by default](#safe-by-default)); highe
 | `get_clipboard` | read the clipboard | read-only |
 | `list_apps` / `get_frontmost_app` | running apps; the active one | read-only |
 | `screenshot` | capture the screen as a PNG | read-only |
+| `get_volume` / `now_playing` | sound levels and mute; what Spotify / Music is playing | read-only |
 | `write_file` | create/overwrite a file (confirms on overwrite; new files are created exclusively, so a file that appears mid-call is never silently overwritten) | read-write |
 | `set_clipboard` / `notify` / `open` | set clipboard, notify, open a file/URL/app | read-write |
+| `set_volume` | set or nudge the output / input / alert volume, mute | read-write |
+| `control_media` | play, pause, next, previous in Spotify / Music | read-write |
+| `activate_app` / `hide_app` / `quit_app` | bring an app forward, hide it, quit it normally | read-write |
 | `run_command` | run a program (argv, no shell) | admin + `MACOS_ALLOW_EXEC` |
 | `run_applescript` | run AppleScript / JXA | admin + `MACOS_ALLOW_EXEC` |
 | `kill_process` | signal a process | admin + `MACOS_ALLOW_EXEC` |
@@ -82,7 +86,7 @@ The host process (your terminal / MCP client) must be granted, in **System Setti
 
 - **Screen Recording** — for `screenshot`.
 - **Accessibility** — for `type_text` / `key_press` / `click` / `move_mouse`.
-- **Automation** (per-app prompts) — for `run_applescript` and app control.
+- **Automation** (per-app prompts) — for `run_applescript` and app control (`now_playing`, `control_media`, `activate_app`, `hide_app`, `quit_app`).
 - **Files and Folders / Full Disk Access** — to read/write outside the default sandbox.
 
 You'll be prompted the first time each is needed; nothing works around a permission you haven't granted.
