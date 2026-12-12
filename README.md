@@ -22,13 +22,19 @@ The server starts **read-only** (see [Safe by default](#safe-by-default)); highe
 | `get_clipboard` | read the clipboard | read-only |
 | `list_apps` / `get_frontmost_app` | running apps; the active one | read-only |
 | `screenshot` | capture the screen as a PNG | read-only |
+| `screenshot_region` / `screenshot_window` | capture a rectangle, one display or an app's front window, optionally downsized (`maxWidth`) | read-only |
+| `list_displays` | displays with size in points, scale and which is main | read-only |
+| `inspect_ui` | accessibility tree of an app's front window (role, title, value, position, size) | read-only |
+| `clipboard_info` / `get_clipboard_image` | clipboard data types and sizes; the clipboard image as a PNG | read-only |
 | `write_file` | create/overwrite a file (confirms on overwrite; new files are created exclusively, so a file that appears mid-call is never silently overwritten) | read-write |
 | `set_clipboard` / `notify` / `open` | set clipboard, notify, open a file/URL/app | read-write |
+| `set_clipboard_image` | put an image file (png/jpg/tiff) on the clipboard | read-write |
 | `run_command` | run a program (argv, no shell) | admin + `MACOS_ALLOW_EXEC` |
 | `run_applescript` | run AppleScript / JXA | admin + `MACOS_ALLOW_EXEC` |
 | `kill_process` | signal a process | admin + `MACOS_ALLOW_EXEC` |
 | `delete_path` | move a path to the Trash | admin + `MACOS_ALLOW_DELETE` |
 | `type_text` / `key_press` / `click` / `move_mouse` | drive the GUI | admin + `MACOS_ALLOW_INPUT` |
+| `click_element` / `drag` / `scroll` | press a UI element by title, drag, scroll | admin + `MACOS_ALLOW_INPUT` |
 
 ## Install
 
@@ -36,7 +42,7 @@ The server starts **read-only** (see [Safe by default](#safe-by-default)); highe
 npx -y @dockndevai/mcp-macos
 ```
 
-Requires **macOS** and **Node ≥ 22**. `click`/`move_mouse` also need [`cliclick`](https://github.com/BlueM/cliclick) (`brew install cliclick`).
+Requires **macOS** and **Node ≥ 22**. `click`/`move_mouse`/`drag` also need [`cliclick`](https://github.com/BlueM/cliclick) (`brew install cliclick`).
 
 ## Configure
 
@@ -80,8 +86,8 @@ See [SECURITY.md](SECURITY.md).
 
 The host process (your terminal / MCP client) must be granted, in **System Settings → Privacy & Security**:
 
-- **Screen Recording** — for `screenshot`.
-- **Accessibility** — for `type_text` / `key_press` / `click` / `move_mouse`.
+- **Screen Recording** — for `screenshot`, `screenshot_region` and `screenshot_window`.
+- **Accessibility** — for `type_text` / `key_press` / `click` / `move_mouse` / `drag`, and for `screenshot_window`, `inspect_ui`, `click_element` and `scroll`.
 - **Automation** (per-app prompts) — for `run_applescript` and app control.
 - **Files and Folders / Full Disk Access** — to read/write outside the default sandbox.
 
