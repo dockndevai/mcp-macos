@@ -21,14 +21,18 @@ The server starts **read-only** (see [Safe by default](#safe-by-default)); highe
 | `list_processes` | running processes by CPU/mem | read-only |
 | `get_clipboard` | read the clipboard | read-only |
 | `list_apps` / `get_frontmost_app` | running apps; the active one | read-only |
+| `list_windows` / `list_menu_items` | windows (title, position, size, state) and menu bar structure of running apps (Accessibility) | read-only |
+| `list_installed_apps` | `.app` bundles in the application folders, running or not | read-only |
 | `screenshot` | capture the screen as a PNG | read-only |
 | `write_file` | create/overwrite a file (confirms on overwrite; new files are created exclusively, so a file that appears mid-call is never silently overwritten) | read-write |
 | `set_clipboard` / `notify` / `open` | set clipboard, notify, open a file/URL/app | read-write |
+| `focus_window` / `move_resize_window` / `set_window_state` / `tile_window` | raise, move, resize, minimize, full-screen or snap a window (Accessibility) | read-write |
 | `run_command` | run a program (argv, no shell) | admin + `MACOS_ALLOW_EXEC` |
 | `run_applescript` | run AppleScript / JXA | admin + `MACOS_ALLOW_EXEC` |
 | `kill_process` | signal a process | admin + `MACOS_ALLOW_EXEC` |
 | `delete_path` | move a path to the Trash | admin + `MACOS_ALLOW_DELETE` |
 | `type_text` / `key_press` / `click` / `move_mouse` | drive the GUI | admin + `MACOS_ALLOW_INPUT` |
+| `click_menu_item` | click an app menu bar item by path (Accessibility) | admin + `MACOS_ALLOW_INPUT` |
 
 ## Install
 
@@ -81,7 +85,7 @@ See [SECURITY.md](SECURITY.md).
 The host process (your terminal / MCP client) must be granted, in **System Settings → Privacy & Security**:
 
 - **Screen Recording** — for `screenshot`.
-- **Accessibility** — for `type_text` / `key_press` / `click` / `move_mouse`.
+- **Accessibility** — for `type_text` / `key_press` / `click` / `move_mouse`, and for the window and menu tools (`list_windows`, `focus_window`, `move_resize_window`, `set_window_state`, `tile_window`, `list_menu_items`, `click_menu_item`).
 - **Automation** (per-app prompts) — for `run_applescript` and app control.
 - **Files and Folders / Full Disk Access** — to read/write outside the default sandbox.
 

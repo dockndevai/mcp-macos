@@ -106,9 +106,38 @@ export class MacClient {
    * `item N of argv`), never interpolated into the source — so no string escaping is required
    * and user text cannot alter the script.
    */
-  private async osaArgv(lines: string[], argv: string[], timeoutMs?: number): Promise<string> {
+  async osaArgv(lines: string[], argv: string[], timeoutMs?: number): Promise<string> {
     const eArgs = lines.flatMap((l) => ["-e", l]);
     return this.osaResult(await this.run("osascript", [...eArgs, "--", ...argv], { timeoutMs }));
+  }
+
+  /**
+   * JavaScript-for-Automation counterpart of `osaArgv`: `source` must define `function run(argv)`,
+   * and user-supplied values arrive in `argv` — never interpolated into the source. Whatever `run`
+   * returns is printed by osascript, so return `JSON.stringify(...)` for structured results.
+   */
+  async jxaArgv(source: string, argv: string[] = [], timeoutMs?: number): Promise<string> {
+    return this.osaResult(
+      await this.run("osascript", ["-l", "JavaScript", "-e", source, "--", ...argv], { timeoutMs }),
+    );
+  }
+
+  private readonly commandChecks = new Map<string, boolean>();
+  /** True when `name` is an executable on PATH (cached for the life of the process). */
+  async hasCommand(name: string): Promise<boolean> {
+    let known = this.commandChecks.get(name);
+    if (known === undefined) {
+      const r = await this.run("which", [name]).catch(() => null);
+      known = !!r && r.code === 0 && r.stdout.trim().length > 0;
+      this.commandChecks.set(name, known);
+    }
+    return known;
+  }
+  /** Throw a clear, actionable error when an optional helper CLI is not installed. */
+  async requireCommand(name: string, purpose: string, install: string): Promise<void> {
+    if (!(await this.hasCommand(name))) {
+      throw new MacError(`${purpose} needs \`${name}\`. Install it with: ${install}`);
+    }
   }
 
   // ---- observe / read ----
@@ -391,16 +420,8 @@ export class MacClient {
     }
   }
 
-  private cliclickChecked?: boolean;
-  private async requireCliclick(): Promise<string> {
-    if (this.cliclickChecked === undefined) {
-      const r = await this.run("which", ["cliclick"]).catch(() => null);
-      this.cliclickChecked = !!r && r.code === 0 && r.stdout.trim().length > 0;
-    }
-    if (!this.cliclickChecked) {
-      throw new MacError("Mouse control needs `cliclick`. Install it with: brew install cliclick");
-    }
-    return "cliclick";
+  private async requireCliclick(): Promise<void> {
+    await this.requireCommand("cliclick", "Mouse control", "brew install cliclick");
   }
 
   async click(x: number, y: number, button: "left" | "right" | "double"): Promise<void> {
