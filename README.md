@@ -22,12 +22,20 @@ The server starts **read-only** (see [Safe by default](#safe-by-default)); highe
 | `get_clipboard` | read the clipboard | read-only |
 | `list_apps` / `get_frontmost_app` | running apps; the active one | read-only |
 | `screenshot` | capture the screen as a PNG | read-only |
+| `search_files` | Spotlight search by content or name (path-allowlisted results) | read-only |
+| `file_info` | type, size, dates, permissions, symlink target and Spotlight metadata of a path | read-only |
+| `read_file_base64` | read an image/PDF/binary file, capped; images come back as images | read-only |
+| `get_finder_selection` | paths currently selected in Finder | read-only |
 | `write_file` | create/overwrite a file (confirms on overwrite; new files are created exclusively, so a file that appears mid-call is never silently overwritten) | read-write |
 | `set_clipboard` / `notify` / `open` | set clipboard, notify, open a file/URL/app | read-write |
+| `create_directory` | create a folder (and parents) | read-write |
+| `move_path` / `copy_path` | move, rename or copy a file/folder; never overwrites an existing destination | read-write |
+| `reveal_in_finder` / `quick_look` | show a path in Finder; open a Quick Look preview | read-write |
 | `run_command` | run a program (argv, no shell) | admin + `MACOS_ALLOW_EXEC` |
 | `run_applescript` | run AppleScript / JXA | admin + `MACOS_ALLOW_EXEC` |
 | `kill_process` | signal a process | admin + `MACOS_ALLOW_EXEC` |
 | `delete_path` | move a path to the Trash | admin + `MACOS_ALLOW_DELETE` |
+| `empty_trash` | permanently empty the Trash (typed confirmation) | admin + `MACOS_ALLOW_DELETE` |
 | `type_text` / `key_press` / `click` / `move_mouse` | drive the GUI | admin + `MACOS_ALLOW_INPUT` |
 
 ## Install
@@ -82,8 +90,8 @@ The host process (your terminal / MCP client) must be granted, in **System Setti
 
 - **Screen Recording** — for `screenshot`.
 - **Accessibility** — for `type_text` / `key_press` / `click` / `move_mouse`.
-- **Automation** (per-app prompts) — for `run_applescript` and app control.
-- **Files and Folders / Full Disk Access** — to read/write outside the default sandbox.
+- **Automation** (per-app prompts) — for `run_applescript`, app control, and `get_finder_selection` / `empty_trash` (Finder).
+- **Files and Folders / Full Disk Access** — to read/write outside the default sandbox, and for `empty_trash` to count the items in `~/.Trash` before asking you to confirm.
 
 You'll be prompted the first time each is needed; nothing works around a permission you haven't granted.
 

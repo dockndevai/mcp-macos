@@ -6,11 +6,12 @@ import { MacClient, MacError } from "./mac/client.js";
 import { PolicyError, SecurityPolicy } from "./security.js";
 import { adminTools } from "./tools/admin.js";
 import { annotationsFor } from "./tools/annotations.js";
+import { fileTools } from "./tools/files.js";
 import { readTools } from "./tools/read.js";
 import type { ToolContext, ToolDef } from "./tools/types.js";
 import { writeTools } from "./tools/write.js";
 
-export const ALL_TOOLS: ToolDef[] = [...readTools, ...writeTools, ...adminTools];
+export const ALL_TOOLS: ToolDef[] = [...readTools, ...writeTools, ...adminTools, ...fileTools];
 
 export function buildServer(config: AppConfig): { server: McpServer; enabled: string[] } {
   const policy = new SecurityPolicy(config.security);
